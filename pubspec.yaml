@@ -1,0 +1,50 @@
+name: to_do_app
+description: "A new Flutter project."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  flutter_slidable: ^4.0.1
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  flutter_svg: ^2.0.9
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  hive_generator: ^2.0.1
+  build_runner: ^2.4.10
+  icons_launcher: ^3.0.2
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icons/todo.svg
+    - assets/icons/todo.png
+
+icons_launcher:
+  image_path: assets/icons/todo.png
+  platforms:
+    android:
+      enable: true
+      adaptive_background_color: "#FFD54F"
+      adaptive_foreground_image: assets/icons/todo.png
+    ios:
+      enable: true
+    web:
+      enable: true
+      favicon_path: assets/icons/todo.png
+    windows:
+      enable: true
+    macos:
+      enable: true
+    linux:
+      enable: true
