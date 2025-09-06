@@ -149,8 +149,9 @@ class _RecycleBinPageState extends State<RecycleBinPage> {
                     itemCount: widget.database.recycleBin.length,
                     itemBuilder: (context, index) {
                       return RecycleBinTile(
-                        taskName: widget.database.recycleBin[index][0],
-                        taskCompleted: widget.database.recycleBin[index][1],
+                        taskName: widget.database.recycleBin[index].title,
+                        taskCompleted:
+                            widget.database.recycleBin[index].isCompleted,
                         onRestore: () => restoreTask(index),
                         onPermanentDelete: () => permanentlyDeleteTask(index),
                       );
@@ -168,8 +169,9 @@ class _RecycleBinPageState extends State<RecycleBinPage> {
                     itemCount: widget.database.recycleBin.length,
                     itemBuilder: (context, index) {
                       return RecycleBinTile(
-                        taskName: widget.database.recycleBin[index][0],
-                        taskCompleted: widget.database.recycleBin[index][1],
+                        taskName: widget.database.recycleBin[index].title,
+                        taskCompleted:
+                            widget.database.recycleBin[index].isCompleted,
                         onRestore: () => restoreTask(index),
                         onPermanentDelete: () => permanentlyDeleteTask(index),
                       );

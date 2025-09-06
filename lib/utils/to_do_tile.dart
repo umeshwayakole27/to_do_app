@@ -3,18 +3,16 @@ import 'package:flutter_slidable/flutter_slidable.dart';
 
 class ToDoTile extends StatelessWidget {
   final String taskName;
-
   final bool taskCompleted;
+  final Function(bool?)? onChanged;
+  final Function(BuildContext)? deleteFunction;
 
-  Function(bool?)? onChanged;
-  Function(BuildContext)? deleteFunction;
-
-  ToDoTile({
+  const ToDoTile({
     super.key,
     required this.taskName,
     required this.taskCompleted,
     required this.onChanged,
-    required this.deleteFunction
+    required this.deleteFunction,
   });
 
   @override
@@ -39,21 +37,21 @@ class ToDoTile extends StatelessWidget {
           ],
         ),
         child: Container(
-          padding: EdgeInsets.all(24.0),
+          padding: EdgeInsets.all(24),
           decoration: BoxDecoration(
             color: Colors.yellow,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
             children: [
-              //tickbox
+              // checkbox
               Checkbox(
                 value: taskCompleted,
                 onChanged: onChanged,
                 activeColor: Colors.black,
               ),
 
-              //task name
+              // task name
               Text(
                 taskName,
                 style: TextStyle(

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:hive_flutter/adapters.dart';
 import 'package:to_do_app/data/database.dart';
 import 'package:to_do_app/utils/dialog_box.dart';
 import 'package:to_do_app/utils/to_do_tile.dart';
@@ -14,214 +13,249 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  // reference to hive box
-  final _myBox = Hive.box('mybox');
-  ToDoDatabase db = ToDoDatabase();
+  // Database instance
+  ToDoDatabase? db;
+  bool isLoading = true;
+  final _controller = TextEditingController();
 
   @override
   void initState() {
-    // if this is the first time ever opening the app, then create default data
-    if (_myBox.get("TODOLIST") == null) {
-      db.createInitialData();
-    } else {
-      //there already the data exists
-      db.loadData();
-    }
-    db.sortTasks(); // Sort tasks on load
     super.initState();
+    _initializeDatabase();
   }
 
-  //text controller
-  final _controller = TextEditingController();
-
-  //checkBox was tapped
-  void checkBoxChanged(bool? value, int index) {
-    setState(() {
-      db.toDoList[index][1] = !db.toDoList[index][1];
-      db.sortTasks(); // Sort after status change
-    });
-    db.updateDataBase();
+  Future<void> _initializeDatabase() async {
+    try {
+      db = await ToDoDatabase.create();
+      setState(() {
+        isLoading = false;
+      });
+    } catch (e) {
+      // Handle initialization error
+      print('Database initialization error: $e');
+      setState(() {
+        isLoading = false;
+      });
+    }
   }
 
-  //save task method
-  void saveNewTask() {
-    setState(() {
-      db.toDoList.add([_controller.text, false]);
-      _controller.clear();
-      db.sortTasks(); // Sort after adding new task
-    });
-    Navigator.of(context).pop();
-    db.updateDataBase();
+  // Toggle task completion status
+  void checkBoxChanged(bool? value, int index) async {
+    if (db == null) return;
+
+    await db!.toggleTask(index);
+    setState(() {});
+  } // Save new task
+
+  void saveNewTask() async {
+    if (db == null || _controller.text.trim().isEmpty) return;
+
+    await db!.addTask(_controller.text.trim());
+    _controller.clear();
+    if (mounted) {
+      Navigator.of(context).pop();
+      setState(() {});
+    }
   }
 
-  //create a new task
+  // Create new task dialog
   void createNewTask() {
     showDialog(
       context: context,
       builder: (context) {
         return DialogBox(
           controller: _controller,
-          onCancel: () => Navigator.of(context).pop(),
           onSave: saveNewTask,
+          onCancel: () => Navigator.of(context).pop(),
         );
       },
     );
   }
 
-  //delete Task (move to recycle bin)
-  void deleteTask(int index) {
-    setState(() {
-      db.moveToRecycleBin(index);
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('Task moved to recycle bin'),
-        action: SnackBarAction(
-          label: 'UNDO',
-          onPressed: () {
-            setState(() {
-              db.restoreFromRecycleBin(db.recycleBin.length - 1);
-            });
-          },
-        ),
-      ),
-    );
-  }
+  // Delete task (move to recycle bin)
+  void deleteTask(int index) async {
+    if (db == null) return;
 
-  void openRecycleBin() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) =>
-            RecycleBinPage(database: db, onUpdate: () => setState(() {})),
-      ),
-    );
+    await db!.moveToRecycleBin(index);
+    setState(() {});
+
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Task moved to recycle bin'),
+          action: SnackBarAction(
+            label: 'UNDO',
+            onPressed: () async {
+              // Get the last item from recycle bin
+              final recycleBinCount = db!.recycleBin.length;
+              if (recycleBinCount > 0) {
+                await db!.restoreFromRecycleBin(recycleBinCount - 1);
+                setState(() {});
+              }
+            },
+          ),
+        ),
+      );
+    }
+  } // Get cross axis count for responsive grid
+
+  int getCrossAxisCount(double width) {
+    if (width < 600) return 1;
+    if (width < 900) return 2;
+    return 3;
   }
 
   @override
   Widget build(BuildContext context) {
+    if (isLoading) {
+      return Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(height: 16),
+              Text('Initializing database...'),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (db == null) {
+      return Scaffold(
+        body: Center(child: Text('Failed to initialize database')),
+      );
+    }
+
     return Scaffold(
       backgroundColor: Colors.yellow[200],
       appBar: AppBar(
         title: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
           children: [
-            SvgPicture.asset(
-              'assets/icons/todo.svg',
-              height: 24,
-              semanticsLabel: 'To-Do-App icon',
-            ),
-            const SizedBox(width: 8),
-            const Text('To-Do-App'),
+            SvgPicture.asset('assets/icons/todo.svg', height: 24, width: 24),
+            SizedBox(width: 8),
+            Text('TO DO'),
           ],
         ),
-        backgroundColor: Colors.yellow,
+        elevation: 0,
         actions: [
-          Stack(
-            children: [
-              IconButton(
-                onPressed: openRecycleBin,
-                icon: const Icon(Icons.delete_outline),
-                tooltip: 'Recycle Bin',
-              ),
-              if (db.recycleBin.isNotEmpty)
-                Positioned(
-                  right: 8,
-                  top: 8,
-                  child: Container(
-                    padding: const EdgeInsets.all(2),
-                    decoration: BoxDecoration(
-                      color: Colors.red,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    constraints: const BoxConstraints(
-                      minWidth: 14,
-                      minHeight: 14,
-                    ),
-                    child: Text(
-                      '${db.recycleBin.length}',
-                      style: const TextStyle(color: Colors.white, fontSize: 8),
-                      textAlign: TextAlign.center,
-                    ),
+          IconButton(
+            icon: Icon(Icons.delete_outline),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => RecycleBinPage(
+                    database: db!,
+                    onUpdate: () => setState(() {}),
                   ),
                 ),
-            ],
+              ).then((_) => setState(() {}));
+            },
+            tooltip: 'Recycle Bin',
+          ),
+          IconButton(
+            icon: Icon(Icons.analytics_outlined),
+            onPressed: () {
+              final stats = db!.getStatistics();
+              showDialog(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: Text('Statistics'),
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Total Tasks: ${stats['totalTasks']}'),
+                      Text('Completed: ${stats['completedTasks']}'),
+                      Text('Pending: ${stats['pendingTasks']}'),
+                      Text('In Recycle Bin: ${stats['recycleBinCount']}'),
+                    ],
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Text('OK'),
+                    ),
+                  ],
+                ),
+              );
+            },
+            tooltip: 'Statistics',
           ),
         ],
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: createNewTask,
-        child: const Icon(Icons.add),
+        child: Icon(Icons.add),
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {
-          // Determine grid layout based on screen size
-          int crossAxisCount = 1;
-          if (constraints.maxWidth > 1200) {
-            crossAxisCount = 3;
-          } else if (constraints.maxWidth > 800) {
-            crossAxisCount = 2;
-          }
+          final crossAxisCount = getCrossAxisCount(constraints.maxWidth);
+          final tasks = db!.toDoList;
 
-          if (db.toDoList.isEmpty) {
-            return const Center(
+          if (tasks.isEmpty) {
+            return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.task_alt, size: 80, color: Colors.grey),
+                  SvgPicture.asset(
+                    'assets/icons/todo.svg',
+                    height: 64,
+                    width: 64,
+                    colorFilter: ColorFilter.mode(Colors.grey, BlendMode.srcIn),
+                  ),
                   SizedBox(height: 16),
                   Text(
                     'No tasks yet!',
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: Colors.grey,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: TextStyle(fontSize: 18, color: Colors.grey[600]),
                   ),
                   SizedBox(height: 8),
                   Text(
-                    'Tap + to add your first task',
-                    style: TextStyle(fontSize: 14, color: Colors.grey),
+                    'Tap the + button to add your first task',
+                    style: TextStyle(color: Colors.grey[500]),
                   ),
                 ],
               ),
             );
           }
 
-          // Use ListView for single column, GridView for multiple columns
           if (crossAxisCount == 1) {
+            // Use ListView for single column (mobile)
             return ListView.builder(
-              itemCount: db.toDoList.length,
+              padding: EdgeInsets.all(16),
+              itemCount: tasks.length,
               itemBuilder: (context, index) {
-                return ToDoTile(
-                  taskName: db.toDoList[index][0],
-                  taskCompleted: db.toDoList[index][1],
-                  onChanged: (value) {
-                    checkBoxChanged(value, index);
-                  },
-                  deleteFunction: (context) => deleteTask(index),
+                return RepaintBoundary(
+                  child: ToDoTile(
+                    taskName: tasks[index].title,
+                    taskCompleted: tasks[index].isCompleted,
+                    onChanged: (value) => checkBoxChanged(value, index),
+                    deleteFunction: (context) => deleteTask(index),
+                  ),
                 );
               },
             );
           } else {
+            // Use GridView for multiple columns (tablet/desktop)
             return GridView.builder(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(16),
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: crossAxisCount,
                 crossAxisSpacing: 16,
                 mainAxisSpacing: 16,
-                childAspectRatio: 3.5, // Adjust for task tile proportions
+                childAspectRatio: 3.5,
               ),
-              itemCount: db.toDoList.length,
+              itemCount: tasks.length,
               itemBuilder: (context, index) {
-                return ToDoTile(
-                  taskName: db.toDoList[index][0],
-                  taskCompleted: db.toDoList[index][1],
-                  onChanged: (value) {
-                    checkBoxChanged(value, index);
-                  },
-                  deleteFunction: (context) => deleteTask(index),
+                return RepaintBoundary(
+                  child: ToDoTile(
+                    taskName: tasks[index].title,
+                    taskCompleted: tasks[index].isCompleted,
+                    onChanged: (value) => checkBoxChanged(value, index),
+                    deleteFunction: (context) => deleteTask(index),
+                  ),
                 );
               },
             );
@@ -229,5 +263,11 @@ class _HomePageState extends State<HomePage> {
         },
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 }
