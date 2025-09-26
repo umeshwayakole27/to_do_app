@@ -186,19 +186,6 @@ The app uses `LayoutBuilder` to detect screen width and automatically adjusts:
 
 ## 🔧 Configuration
 
-### 🎨 **Customizing Theme**
-Edit theme colors in `lib/main.dart`:
-```dart
-theme: ThemeData(
-  primarySwatch: Colors.yellow,  // Change primary color
-  // Add more customizations
-),
-```
-
-### 📱 **App Icons**
-The app uses custom SVG icons. To update:
-1. Replace `assets/icons/todo.svg` with your icon
-2. Run `dart run icons_launcher:create`
 
 ### 🏷️ **App Identity**
 - **Package Name**: `com.uw.to_do_fl` (Android)
@@ -241,17 +228,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 👨‍💻 Author
 
 **Your Name**
-- GitHub: [@yourusername](https://github.com/yourusername)
-- LinkedIn: [Your LinkedIn](https://linkedin.com/in/yourprofile)
-
----
-
-## 🙏 Acknowledgments
-
-- [Flutter Team](https://flutter.dev) for the amazing framework
-- [Hive Team](https://github.com/hivedb/hive) for the lightweight database
-- [Material Design](https://material.io) for design guidelines
-- Community contributors and testers
+- GitHub: [@umeshwayakole27](https://github.com/umeshwayakole27)
 
 ---
 
