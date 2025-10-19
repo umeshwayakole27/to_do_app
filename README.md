@@ -16,25 +16,14 @@
 
 ## ✨ Features
 
-### 🎯 **Core Functionality**
-- ✅ **Add Tasks** - Create new tasks with ease
-- ✅ **Mark as Complete** - Check off completed tasks
-- ✅ **Smart Sorting** - Completed tasks automatically move to bottom
-- 🗑️ **Recycle Bin** - Safely delete and restore tasks
-- 💾 **Persistent Storage** - Tasks saved locally using Hive database
+- ✅ **Task Management** - Add, complete, and organize tasks effortlessly
+- 🗑️ **Recycle Bin** - Safely delete and restore tasks with undo functionality
+- 📱 **Responsive Design** - Adapts seamlessly across mobile, tablet, and desktop
+- 💾 **Offline Storage** - All data saved locally using Hive database
+- 🎨 **Modern UI** - Material Design with smooth animations and intuitive interactions
+- 🚀 **High Performance** - Optimized for speed with smart caching and efficient rendering
 
-### 📱 **Responsive Design**
-- 📱 **Mobile**: Single column layout for phones
-- 📟 **Tablet**: 2-column grid for medium screens (800px+)
-- 💻 **Desktop**: 3-column grid for large screens (1200px+)
-- 🔄 **Auto-Adaptive** - Layout changes based on screen size and orientation
-
-### 🎨 **Modern UI/UX**
-- 🌟 **Material Design** with custom yellow theme
-- 🎭 **SVG Icons** - Crisp, scalable vector graphics
-- 🔔 **Snackbar Notifications** with undo functionality
-- 💫 **Smooth Animations** - Slidable delete actions
-- 🎯 **Empty States** - Helpful messages when lists are empty
+📖 **[View Detailed Features →](FEATURES.md)**
 
 ---
 
@@ -160,27 +149,10 @@ dev_dependencies:
 
 ---
 
-## 🎯 Features Breakdown
+## 📚 Documentation
 
-### 📱 **Responsive Layout System**
-The app uses `LayoutBuilder` to detect screen width and automatically adjusts:
-
-- **< 800px**: Single column (mobile)
-- **800px - 1200px**: 2-column grid (tablet)
-- **> 1200px**: 3-column grid (desktop)
-
-### 🗑️ **Recycle Bin System**
-- Tasks move to recycle bin instead of permanent deletion
-- Restore functionality with one tap
-- Permanent delete with confirmation dialog
-- Bulk empty with confirmation
-- Visual badge showing recycle bin count
-
-### 💾 **Data Persistence**
-- Uses Hive for local storage
-- Automatic data backup
-- Fast read/write operations
-- No internet required
+- **[FEATURES.md](FEATURES.md)** - Comprehensive feature documentation
+- **[LICENSE](LICENSE)** - MIT License details
 
 ---
 
